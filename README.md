@@ -19,9 +19,10 @@ strapping pins and must stay HIGH during reset/boot. Make sure the LCD does not
 pull either LOW. Do not connect 5 V logic to ESP-01 pins. Connect the backlight
 only according to your specific module's voltage/current requirements.
 
-The standard Latin font does not include a degree glyph; this project maps '~'
-to a degree-like segment bitmap in DemoCharset::Char(). Tune that bitmap if
-needed for your panel's segment layout.
+The decimal separator uses the LCD's dedicated point segment. The Latin font
+does not include a degree glyph, so '~' is replaced with a compact segment
+bitmap (0xA0A0) in DemoCharset::Char(). Its exact appearance may vary with the
+panel's segment layout.
 
 ## Build and flash
 
