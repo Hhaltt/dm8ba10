@@ -1,35 +1,38 @@
-# DM8BA10 on ESP-01
+# ESP-01 + MAX7219 8-digit display
 
-PlatformIO / Arduino demo for the 10-character DM8BA10 LCD. The sample screen
-is **-18.6°C 57%** using placeholder readings.
+PlatformIO / Arduino demo that displays **-23.2°23r** on an 8-digit
+seven-segment module driven by MAX7219. The values are placeholders.
 
 ## Wiring
 
-| DM8BA10 | ESP-01 |
+| MAX7219 module | ESP-01 |
 | --- | --- |
-| CS | GPIO0 |
-| WR | GPIO2 |
-| DATA | GPIO3 / RX |
+| DIN | GPIO0 |
+| CLK | GPIO2 |
+| CS / LOAD | GPIO3 / RX |
 | GND | GND |
-| VCC | Per the LCD module specification |
+| VCC | Regulated 5 V, per module requirements |
 
-The display driver needs three GPIO lines. GPIO3 is UART RX, repurposed as a
-normal GPIO here, so serial receive is unavailable. GPIO0 and GPIO2 are boot
-strapping pins and must stay HIGH during reset/boot. Make sure the LCD does not
-pull either LOW. Do not connect 5 V logic to ESP-01 pins. Connect the backlight
-only according to your specific module's voltage/current requirements.
+ESP-01 GPIOs are 3.3 V. A MAX7219 module powered from 5 V may require level
+shifting on DIN, CLK, and CS for reliable logic levels. Use a common ground.
+GPIO3 is UART RX and is repurposed as a GPIO, so serial receive is unavailable.
+GPIO0 and GPIO2 are boot-strapping pins; leave them HIGH during reset/boot.
+Hold GPIO0 LOW only when entering the bootloader.
 
-The decimal separator uses the LCD's dedicated point segment. The degree sign
-uses a small closed-ring segment bitmap (0xF098), followed by the normal Latin
-'C' glyph. The text occupies all 10 character cells: -186~C 57%.
+## Display format
+
+There are exactly eight digit cells: minus, 2, 3 with its decimal point, 2,
+degree mark, 2, 3, and lowercase r. That renders as **-23.2°23r**. Since the
+module is seven-segment, the degree mark is approximated with the top and
+middle segments; lowercase r uses segments E and G.
 
 ## Build and flash
 
 1. Install PlatformIO (VS Code extension or CLI).
 2. Open this repository as a PlatformIO project and select esp01_1m.
-3. Connect a 3.3 V USB-to-serial programmer and build/upload.
-4. For bootloader mode, hold GPIO0 LOW while resetting; restore it HIGH for
-   normal startup.
+3. Connect a 3.3 V USB-to-serial adapter and build/upload.
+4. Enter bootloader mode if needed, then upload and reboot normally.
 
-Change DEMO_TEMPERATURE_C and DEMO_HUMIDITY_PERCENT in src/main.cpp for a
-different static display. These are not live measurements.
+Change DEMO_TEMPERATURE_C and DEMO_HUMIDITY_PERCENT in src/main.cpp for
+different values. The current readings are static demo data, not sensor
+measurements.
