@@ -11,12 +11,12 @@ constexpr int8_t LCD_DATA_PIN = 3;
 constexpr float DEMO_TEMPERATURE_C = -18.6f;
 constexpr uint8_t DEMO_HUMIDITY_PERCENT = 57;
 
-// DM8BA10's Latin font has no degree sign. Use the four upper outside
-// segments to draw a compact hollow degree mark in place of '~'.
+// The DM8BA10 font has no degree symbol. Use the top 16-segment cells
+// (top, diagonals, and middle) as a small closed ring; 'C' follows as text.
 class DemoCharset : public LatinBasicCharset {
  public:
   word Char(word index) override {
-    if (index == static_cast<word>('~' - 0x20)) return 0xA0A0;
+    if (index == static_cast<word>('~' - 0x20)) return 0xF098;
     return LatinBasicCharset::Char(index);
   }
 };
@@ -25,13 +25,14 @@ DemoCharset charset;
 DM8BA10 lcd(&charset, LCD_CS_PIN, LCD_WR_PIN, LCD_DATA_PIN);
 
 void showReadings(float temperatureC, uint8_t humidityPercent) {
-  // Put the decimal point on the LCD's dedicated point segment, not a glyph.
+  // Decimal point is a dedicated LCD segment, not a character.
   const int temperatureTenths = static_cast<int>(lroundf(temperatureC * 10.0f));
   const String temperatureDigits = String(temperatureTenths);
   const int8_t decimalPoint = temperatureDigits.length() - 2;
 
   lcd.resetPoints();
-  lcd.println(temperatureDigits + "~ " + String(humidityPercent) + "%");
+  // Ten character cells: -186~C 57%, displayed as -18.6°C 57%.
+  lcd.println(temperatureDigits + "~C " + String(humidityPercent) + "%");
   if (decimalPoint >= 0 && decimalPoint <= 8) {
     lcd.point(static_cast<byte>(decimalPoint));
   }
