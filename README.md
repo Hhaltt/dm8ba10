@@ -1,7 +1,7 @@
 # DM8BA10 on ESP-01
 
 PlatformIO / Arduino demo for the 10-character DM8BA10 LCD. The sample screen
-is **-18.6° 57%** using placeholder readings.
+is **-18.6°C 57%** using placeholder readings.
 
 ## Wiring
 
@@ -19,10 +19,9 @@ strapping pins and must stay HIGH during reset/boot. Make sure the LCD does not
 pull either LOW. Do not connect 5 V logic to ESP-01 pins. Connect the backlight
 only according to your specific module's voltage/current requirements.
 
-The decimal separator uses the LCD's dedicated point segment. The Latin font
-does not include a degree glyph, so '~' is replaced with a compact segment
-bitmap (0xA0A0) in DemoCharset::Char(). Its exact appearance may vary with the
-panel's segment layout.
+The decimal separator uses the LCD's dedicated point segment. The degree sign
+uses a small closed-ring segment bitmap (0xF098), followed by the normal Latin
+'C' glyph. The text occupies all 10 character cells: -186~C 57%.
 
 ## Build and flash
 
